@@ -3,20 +3,22 @@ services:
   # by kong and as present in OIDC discovery document. This allows redirects
   # to work as expected.
   squid:
-    image: ubuntu/squid:5.2-22.04_beta
+    image: ubuntu/squid:7.2-26.04_stable
     ports:
       - '3128:3128'
 
   oidc:
-    image: ghcr.io/vdbulcke/oidc-server:v0.8.4
+    image: ghcr.io/vdbulcke/oidc-server:v0.9.0
     volumes:
       - ./mock-config.yml:/app/config.yaml
 
   httpbin:
-    image: 'kennethreitz/httpbin'
+    image: 'ghcr.io/psf/httpbin:0.10.4'
+    # The bundled gevent version is incompatible with Gunicorn in this release.
+    command: ["/opt/httpbin/bin/gunicorn", "--bind", "0.0.0.0:8080", "httpbin:app"]
 
   kong:
-    image: 'kong:3.9.1'
+    image: 'kong:3.9.5'
     environment:
       - KONG_DATABASE=off
       - KONG_PLUGINS=bundled,oidcify
