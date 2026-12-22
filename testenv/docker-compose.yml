@@ -14,6 +14,8 @@ services:
 
   httpbin:
     image: 'ghcr.io/psf/httpbin:0.10.4'
+    # The bundled gevent version is incompatible with Gunicorn in this release.
+    command: ["/opt/httpbin/bin/gunicorn", "--bind", "0.0.0.0:8080", "httpbin:app"]
 
   kong:
     image: 'kong:3.9.5'
